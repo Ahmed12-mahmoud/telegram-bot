@@ -149,13 +149,12 @@ async function cacheUser(u?: TGUser | null) {
       .from("mention_users")
       .upsert(
         {
-          telegram_user_id: u.id,
-          username: u.username,
-          username_lower: u.username.toLowerCase(),
-          first_name: u.first_name ?? ("@" + u.username),
-        },
-        { onConflict: "username_lower" },
-      );
+        {
+  telegram_user_id: u.id,
+  username: u.username,
+  first_name: u.first_name ?? ("@" + u.username),
+},
+{ onConflict: "username_lower" },
   } catch (e) {
     console.error("cacheUser failed", e);
   }
