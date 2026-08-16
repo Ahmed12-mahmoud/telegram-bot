@@ -15,8 +15,10 @@ app.post(WEBHOOK_PATH, async (req, res) => {
   if (SECRET && req.header("X-Telegram-Bot-Api-Secret-Token") !== SECRET) {
     return res.status(401).send("Unauthorized");
   }
+
   // أجب فورًا حتى لا يعيد تليجرام الإرسال
   res.json({ ok: true });
+
   try {
     await handleUpdate(req.body);
   } catch (e) {
@@ -25,6 +27,7 @@ app.post(WEBHOOK_PATH, async (req, res) => {
 });
 
 const PORT = Number(process.env.PORT || 3000);
+
 const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
 
 fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
@@ -38,7 +41,10 @@ fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
   .then((r) => r.json())
   .then((data) => console.log("Webhook setup:", data))
   .catch((err) => console.error("Webhook setup error:", err));
-app.listen(PORT, () => console.log(`Bot server listening on :${PORT}${WEBHOOK_PATH}`));
+
+app.listen(PORT, () =>
+  console.log(`Bot server listening on :${PORT}${WEBHOOK_PATH}`)
+);
 
 // مهام مجدولة كل دقيقة (فك التثبيت الموقوت)
 setInterval(() => {
