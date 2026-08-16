@@ -12,7 +12,7 @@ async function main() {
   }
 
   const res = await fetch(
-    https://api.telegram.org/bot${token}/setWebhook,
+    "https://api.telegram.org/bot${token}/setWebhook",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
