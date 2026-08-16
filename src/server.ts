@@ -25,7 +25,9 @@ app.post(WEBHOOK_PATH, async (req, res) => {
     console.error("handleUpdate error", e);
   }
 });
+const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
 
+fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
 const PORT = Number(process.env.PORT || 3000);
 
 const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
