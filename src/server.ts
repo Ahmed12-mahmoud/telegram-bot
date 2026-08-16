@@ -25,6 +25,19 @@ app.post(WEBHOOK_PATH, async (req, res) => {
 });
 
 const PORT = Number(process.env.PORT || 3000);
+const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
+
+fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    url: WEBHOOK_URL,
+    secret_token: SECRET || undefined,
+  }),
+})
+  .then((r) => r.json())
+  .then((data) => console.log("Webhook setup:", data))
+  .catch((err) => console.error("Webhook setup error:", err));
 app.listen(PORT, () => console.log(`Bot server listening on :${PORT}${WEBHOOK_PATH}`));
 
 // مهام مجدولة كل دقيقة (فك التثبيت الموقوت)
