@@ -16,7 +16,6 @@ app.post(WEBHOOK_PATH, async (req, res) => {
     return res.status(401).send("Unauthorized");
   }
 
-  // أجب فورًا حتى لا يعيد تليجرام الإرسال
   res.json({ ok: true });
 
   try {
@@ -25,9 +24,7 @@ app.post(WEBHOOK_PATH, async (req, res) => {
     console.error("handleUpdate error", e);
   }
 });
-const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
 
-fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
 const PORT = Number(process.env.PORT || 3000);
 
 const WEBHOOK_URL = https://telegram-bot-1-pt8q.onrender.com${WEBHOOK_PATH};
@@ -48,7 +45,6 @@ app.listen(PORT, () =>
   console.log(`Bot server listening on :${PORT}${WEBHOOK_PATH}`)
 );
 
-// مهام مجدولة كل دقيقة (فك التثبيت الموقوت)
 setInterval(() => {
   runCronTasks().catch((e) => console.error("cron error", e));
 }, 60_000);
