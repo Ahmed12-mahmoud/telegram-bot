@@ -114,10 +114,10 @@ async function resolveTarget(
   }
   // mention_users table (may have telegram_user_id)
   const lookup = async () => {
-    const { data } = await supabase
-      .from("mention_users")
-      .select("telegram_user_id, first_name, username"
-      .limit(1);
+   const { data } = await supabase
+  .from("mention_users")
+  .select("telegram_user_id, first_name, username")
+  .limit(1); 
     if (data && data.length > 0 && data[0].telegram_user_id) {
       return {
         id: data[0].telegram_user_id as number,
