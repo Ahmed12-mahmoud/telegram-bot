@@ -117,7 +117,6 @@ async function resolveTarget(
     const { data } = await supabase
       .from("mention_users")
       .select("telegram_user_id, first_name, username")
-      .eq("username_lower", uname.toLowerCase())
       .limit(1);
     if (data && data.length > 0 && data[0].telegram_user_id) {
       return {
