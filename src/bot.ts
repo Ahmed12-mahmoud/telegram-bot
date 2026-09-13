@@ -12,6 +12,16 @@ import {
 const OWNER_ID = Number(process.env.OWNER_ID ?? 5279675911);
 
 function db() {
+
+  console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
+console.log(
+  "SUPABASE_SERVICE_ROLE_KEY exists:",
+  !!process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+console.log(
+  "SUPABASE_SERVICE_ROLE_KEY length:",
+  process.env.SUPABASE_SERVICE_ROLE_KEY?.length
+);
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
