@@ -297,9 +297,8 @@ async function handlePrivate(msg: TGMessage) {
     const unique = Array.from(
       new Map(usernames.map((u) => [u.toLowerCase(), u])).values(),
     );
-   const rows = unique.map((u) => ({
+ const rows = unique.map((u) => ({
   username: u,
-  username_lower: u.toLowerCase(),
   first_name: "@" + u,
 }));
 
