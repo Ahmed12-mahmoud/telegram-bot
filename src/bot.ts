@@ -24,22 +24,29 @@ function db() {
   );
 }
 
-
-
-
-  console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
-console.log(
-  "SUPABASE_SERVICE_ROLE_KEY exists:",
-  !!process.env.SUPABASE_SERVICE_ROLE_KEY
-);
-console.log(
-  "SUPABASE_SERVICE_ROLE_KEY length:",
-  process.env.SUPABASE_SERVICE_ROLE_KEY?.length
-);
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+function db() {
+  return createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    },
+  );
 }
+
+type TGUser = {
+  id: number;
+  first_name?: string;
+  last_name?: string;
+  username?: string;
+  is_bot?: boolean;
+};
+
+
+  
 
 type TGUser = {
   id: number;
