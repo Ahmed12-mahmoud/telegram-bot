@@ -318,43 +318,6 @@ if (saved === 0) { await sendMessage( msg.chat.id, "تعذّر الحفظ حال
 const preview = unique .slice(0, 30) .map((u) => "• @" + u) .join("\n");
 await sendMessage( msg.chat.id, ✅ تم تسجيل ${saved} مستخدماً:\n${preview} + (unique.length > 30 ? \n… و${unique.length - 30} غيرهم. : "") + "\n\nيمكنك متابعة إرسال المزيد من اليوزرات، أو /list للعرض.", );
 return;
-    return;
-  }
-
-  if (text === "/start") {
-    await sendMessage(
-      msg.chat.id,
-      [
-        "👋 أهلاً بك يا مالك.",
-        "",
-        "هذا البوت يساعدك في إدارة المجموعة ومنشنة الأعضاء المسجّلين.",
-        "",
-        "الآن أرسل لي اليوزر الخاص بالشخص الذي تريد إضافته للمنشن بهذا الشكل:",
-        "@username",
-        "",
-        "يمكنك إرسال عدة يوزرات في رسالة واحدة مفصولين بمسافة.",
-        "",
-        "بعد ذلك أضِفني إلى المجموعة كمشرف، وسيعمل الأمر @all و@admin وكل أوامر الإدارة تلقائياً.",
-        "",
-        "استخدم /add لإضافة مستخدم جديد في أي وقت.",
-        "استخدم /list لعرض المسجّلين.",
-      ].join("\n"),
-    );
-    await supabase
-      .from("bot_state")
-      .upsert({ telegram_user_id: from.id, awaiting: "add_user", updated_at: new Date().toISOString() });
-    return;
-  }
-
-  if (text === "/add") {
-    await supabase
-      .from("bot_state")
-      .upsert({ telegram_user_id: from.id, awaiting: "add_user", updated_at: new Date().toISOString() });
-    await sendMessage(
-      msg.chat.id,
-      "أرسل الآن اليوزر الخاص بالمستخدم بهذا الشكل: @username\nيمكنك إرسال أكثر من يوزر في نفس الرسالة.",
-    );
-    return;
   }
 
   if (text === "/list") {
