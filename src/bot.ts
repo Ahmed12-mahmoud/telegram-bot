@@ -297,49 +297,24 @@ async function handlePrivate(msg: TGMessage) {
     const unique = Array.from(
       new Map(usernames.map((u) => [u.toLowerCase(), u])).values(),
     );
- const rows = unique.map((u) => ({
-  username: u,
-  first_name: "@" + u,
-}));
+ const rows = unique.map((u) => ({ username: u, first_name: "@" + u, }));
+const CHUNK = 200; let saved = 0; let lastError: string | null = null;
+for (let i = 0; i < rows.length; i += CHUNK) { const slice = rows.slice(i, i + CHUNK);
+const { error } = await supabase .from("mention_users") .upsert(slice, { onConflict: "username_lower", ignoreDuplicates: false, });
+if (error) { lastError = error.message;
+for (const row of slice) {
+  const { error: rowErr } = await supabase
+    .from("mention_users")
+    .upsert(row, {
+      onConflict: "username_lower",
+    });
 
-    // الحفظ على دفعات لدعم أعداد كبيرة من اليوزرات
-    const CHUNK = 200;
-    let saved = 0;
-    let lastError: string | null = null;
-    for (let i = 0; i < rows.length; i += CHUNK) {
-      const slice = rows.slice(i, i + CHUNK);
-      const { error } = await supabase
-        .from("mention_users")
-        .upsert(slice, { onConflict: "username_lower", ignoreDuplicates: false });
-      if (error) {
-        INSERT INTO mention_users
-(username, first_name)
-VALUES
-('TestUser123', '@TestUser123')
-ON CONFLICT (username_lower)
-DO UPDATE SET
-  first_name = EXCLUDED.first_name;
-        lastError = error.message;
-        // محاولة احتياطية: إدخال كل صف على حدة لتجاوز الصفوف المتعارضة
-        for (const row of slice) {
-          const { error: rowErr } = await supabase
-            .from("mention_users")
-            .upsert(row, { onConflict: "username_lower" });
-          if (!rowErr) saved += 1;
-        }
-      } else {
-        saved += slice.length;
-      }
-    }
-
-    if (saved === 0) {
-      await sendMessage(
-        msg.chat.id,
-        "تعذّر الحفظ حالياً" + (lastError ? ": " + lastError : "."),
-      );
-      return;
-    }
-
+  if (!rowErr) {
+    saved += 1;
+  }
+}
+} else { saved += slice.length; } }
+if (saved === 0) { await sendMessage( msg.chat.id, "تعذّر الحفظ حالياً" + (lastError ? ": " + lastError : "."), ); return; }
     const preview = unique.slice(0, 30).map((u) => "• @" + u).join("\n");
     await sendMessage(
       msg.chat.id,
