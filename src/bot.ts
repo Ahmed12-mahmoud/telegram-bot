@@ -301,7 +301,24 @@ async function handlePrivate(msg: TGMessage) {
 const CHUNK = 200; let saved = 0; let lastError: string | null = null;
 for (let i = 0; i < rows.length; i += CHUNK) { const slice = rows.slice(i, i + CHUNK);
 const { error } = await supabase .from("mention_users") .upsert(slice, { onConflict: "username_lower", ignoreDuplicates: false, });
+const rows = unique.map((u) => ({ username: u, first_name: "@" + u, }));
+const CHUNK = 200; let saved = 0; let lastError: string | null = null;
+for (let i = 0; i < rows.length; i += CHUNK) { const slice = rows.slice(i, i + CHUNK);
+const { error } = await supabase .from("mention_users") .upsert(slice, { onConflict: "username_lower", ignoreDuplicates: false, });
 if (error) { lastError = error.message;
+for (const row of slice) {
+  const { error: rowErr } = await supabase
+    .from("mention_users")
+    .upsert(row, {
+      onConflict: "username_lower",
+    });
+
+  if (!rowErr) {
+    saved += 1;
+  }
+}
+} else { saved += slice.length; } }
+if (saved === 0) { await sendMessage( msg.chat.id, "تعذّر الحفظ حالياً" + (lastError ? ": " + lastError : "."), ); return; }
 for (const row of slice) {
   const { error: rowErr } = await supabase
     .from("mention_users")
