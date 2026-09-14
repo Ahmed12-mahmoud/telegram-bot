@@ -24,7 +24,6 @@ function db() {
   });
 }
 
-testSupabase();
 
   console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
 console.log(
