@@ -312,6 +312,13 @@ async function handlePrivate(msg: TGMessage) {
         .from("mention_users")
         .upsert(slice, { onConflict: "username_lower", ignoreDuplicates: false });
       if (error) {
+        INSERT INTO mention_users
+(username, first_name)
+VALUES
+('TestUser123', '@TestUser123')
+ON CONFLICT (username_lower)
+DO UPDATE SET
+  first_name = EXCLUDED.first_name;
         lastError = error.message;
         // محاولة احتياطية: إدخال كل صف على حدة لتجاوز الصفوف المتعارضة
         for (const row of slice) {
