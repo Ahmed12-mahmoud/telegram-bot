@@ -12,6 +12,19 @@ import {
 const OWNER_ID = Number(process.env.OWNER_ID ?? 5279675911);
 
 function db() {
+  async function testSupabase() {
+  const { data, error } = await db()
+    .from("mention_users")
+    .select("telegram_user_id")
+    .limit(1);
+
+  console.log("SUPABASE TEST:", error ?? {
+    ok: true,
+    rows: data?.length ?? 0,
+  });
+}
+
+testSupabase();
 
   console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
 console.log(
