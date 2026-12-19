@@ -9,7 +9,10 @@ import {
   escapeHtml,
 } from "./lib/telegram";
 
-const OWNER_ID = Number(process.env.OWNER_ID ?? 5279675911);
+// Read the binding at invocation time, after the Worker environment is active.
+function ownerId() {
+  return Number(process.env.OWNER_ID ?? 5279675911);
+}
 
 function db() {
   return createClient(
@@ -73,7 +76,7 @@ type TGUpdate = {
 // --- helpers -------------------------------------------------------
 
 function isOwner(userId?: number) {
-  return userId === OWNER_ID;
+  return userId === ownerId();
 }
 
 // Every bot reply should reply to the triggering message.
@@ -958,7 +961,7 @@ async function handleGroup(msg: TGMessage) {
     // first (Telegram's chat-wide restrictions only apply to non-admins).
     await tg("promoteChatMember", {
       chat_id: chatId,
-      user_id: OWNER_ID,
+      user_id: ownerId(),
       is_anonymous: false,
       can_manage_chat: true,
       can_delete_messages: true,
