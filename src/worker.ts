@@ -20,20 +20,6 @@ function hasBackend(env: Bindings): boolean {
   return Boolean(env.BOT_TOKEN && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
-function webhookBindingIssues(env: Bindings) {
-  const required = ["BOT_TOKEN", "OWNER_ID", "SUPABASE_URL",
-    "SUPABASE_SERVICE_ROLE_KEY", "TELEGRAM_WEBHOOK_SECRET"] as const;
-  const missing = required.filter(name => !env[name]);
-  const invalid: (typeof required)[number][] = [];
-  if (env.TELEGRAM_WEBHOOK_SECRET && !webhookSecretPattern.test(env.TELEGRAM_WEBHOOK_SECRET)) {
-    invalid.push("TELEGRAM_WEBHOOK_SECRET");
-  }
-  if (env.OWNER_ID && (!Number.isSafeInteger(Number(env.OWNER_ID)) || Number(env.OWNER_ID) <= 0)) {
-    invalid.push("OWNER_ID");
-  }
-  return { missing, invalid };
-}
-
 function authenticated(request: Request, secret: string): boolean {
   const token = request.headers.get("X-Telegram-Bot-Api-Secret-Token") ?? "";
   if (!webhookSecretPattern.test(token)) return false;
@@ -79,13 +65,6 @@ export default {
   async fetch(request: Request, env: Bindings, ctx: WorkerContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/health" && request.method === "GET") return Response.json({ ok: true });
-    // TEMPORARY: remove this route after diagnosing the production bindings.
-    if (pathname === "/health/bindings" && request.method === "GET") {
-      const { missing, invalid } = webhookBindingIssues(env);
-      return Response.json({ ok: !missing.length && !invalid.length, missing, invalid }, {
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
     const webhookPath = env.WEBHOOK_PATH || "/telegram/webhook";
     if (pathname !== webhookPath) return new Response("Not found", { status: 404 });
     if (request.method !== "POST") {
@@ -94,8 +73,8 @@ export default {
 
     // Never accept a webhook without Telegram's shared secret in production.
     const secret = env.TELEGRAM_WEBHOOK_SECRET;
-    const { missing, invalid } = webhookBindingIssues(env);
-    if (!secret || missing.length || invalid.length) {
+    if (!secret || !webhookSecretPattern.test(secret) || !hasBackend(env) ||
+        !env.OWNER_ID || !Number.isSafeInteger(Number(env.OWNER_ID)) || Number(env.OWNER_ID) <= 0) {
       return new Response("Webhook not configured", { status: 503 });
     }
     if (!authenticated(request, secret)) return new Response("Unauthorized", { status: 401 });
