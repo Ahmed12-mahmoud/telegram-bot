@@ -277,6 +277,21 @@ async function handlePrivate(msg: TGMessage) {
   const text = (msg.text ?? "").trim();
   const supabase = db();
 
+  if (text === "/add") {
+    const { error } = await supabase
+      .from("bot_state")
+      .upsert({ telegram_user_id: from.id, awaiting: "add_user", updated_at: new Date().toISOString() });
+    if (error) {
+      await sendMessage(msg.chat.id, "تعذّر الحفظ حالياً.");
+      return;
+    }
+    await sendMessage(
+      msg.chat.id,
+      "أرسل الآن اليوزر الخاص بالمستخدم بهذا الشكل: @username\nيمكنك إرسال أكثر من يوزر في نفس الرسالة.",
+    );
+    return;
+  }
+
   // Check pending state (waiting for a forwarded user / contact)
   const { data: state } = await supabase
     .from("bot_state")
@@ -284,7 +299,7 @@ async function handlePrivate(msg: TGMessage) {
     .eq("telegram_user_id", from.id)
     .maybeSingle();
 
-  if (state?.awaiting === "add_user") {
+  if (state?.awaiting === "add_user" && !text.startsWith("/")) {
     // Accept one or more @username values (space or newline separated)
     const usernames = Array.from(text.matchAll(/@?([A-Za-z][A-Za-z0-9_]{4,})/g)).map(
       (m) => m[1],
